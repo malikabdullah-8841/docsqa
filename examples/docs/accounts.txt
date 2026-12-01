@@ -1,0 +1,7 @@
+Resetting your password
+
+Open the sign-in page and choose "Forgot password". We email a reset link that expires after 1 hour.
+
+Two-factor authentication
+
+You can turn on two-factor authentication in Settings > Security. We support authenticator apps and hardware keys.

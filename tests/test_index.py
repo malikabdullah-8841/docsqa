@@ -21,8 +21,8 @@ def test_load_documents_reads_supported_files_in_order(tmp_path: Path) -> None:
 def test_load_documents_rejects_missing_and_unsupported(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         load_documents([tmp_path / "nope.md"])
-    bad = tmp_path / "x.pdf"
-    bad.write_bytes(b"%PDF")
+    bad = tmp_path / "x.docx"
+    bad.write_bytes(b"PK")
     with pytest.raises(ValueError):
         load_documents([bad])
 

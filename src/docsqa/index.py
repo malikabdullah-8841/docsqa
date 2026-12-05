@@ -9,8 +9,9 @@ from pathlib import Path
 
 from .bm25 import BM25, tokenize
 from .chunking import Chunk, Document, chunk_document
+from .pdf import pdf_document, read_pdf_pages
 
-SUPPORTED_SUFFIXES = (".md", ".markdown", ".txt")
+SUPPORTED_SUFFIXES = (".md", ".markdown", ".txt", ".pdf")
 INDEX_VERSION = 1
 
 
@@ -39,10 +40,16 @@ def load_documents(paths: Iterable[str | Path]) -> list[Document]:
         if source in seen:
             continue
         seen.add(source)
-        docs.append(
-            Document(source=source, text=file.read_text(encoding="utf-8", errors="replace"))
-        )
+        docs.append(read_document(file, source))
     return docs
+
+
+def read_document(file: Path, source: str | None = None) -> Document:
+    """Read one supported file. PDFs keep their page boundaries for citations."""
+    source = source or file.as_posix()
+    if file.suffix.lower() == ".pdf":
+        return pdf_document(source, read_pdf_pages(file))
+    return Document(source=source, text=file.read_text(encoding="utf-8", errors="replace"))
 
 
 @dataclass(frozen=True)

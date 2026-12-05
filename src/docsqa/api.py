@@ -28,6 +28,7 @@ class CitationOut(BaseModel):
     source: str
     location: str
     heading: str | None
+    page: int | None = None
     text: str
     score: float
 
@@ -62,6 +63,7 @@ def to_response(answer: Answer) -> AskResponse:
                 source=p.chunk.source,
                 location=p.chunk.location,
                 heading=p.chunk.heading,
+                page=p.chunk.page,
                 text=p.chunk.text,
                 score=round(p.score, 4),
             )

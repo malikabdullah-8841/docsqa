@@ -1,6 +1,6 @@
 # docsqa
 
-Ask questions about your documents and get short answers with numbered citations that point to the exact file and lines they came from.
+Ask questions about your documents and get short answers with numbered citations that point to the exact file and lines (or PDF page) they came from.
 
 ```
 $ docsqa ask "How long do I have to ask for a refund?"
@@ -67,7 +67,7 @@ Interactive docs are served at `/docs`.
 
 ## How it works
 
-1. **Ingest.** `.md`, `.markdown` and `.txt` files are read and split into chunks of up to 120 words. Chunks follow paragraph boundaries, never cross a Markdown heading, and remember their file, line range and section heading.
+1. **Ingest.** `.md`, `.markdown`, `.txt` and `.pdf` files are read and split into chunks of up to 120 words. Chunks follow paragraph boundaries, never cross a Markdown heading, and remember their file, line range and section heading. PDF text is extracted page by page with [pypdf](https://pypi.org/project/pypdf/); a chunk never spans two pages and is cited as `handbook.pdf p.4`. Scanned PDFs without a text layer are reported with a warning (there is no OCR).
 2. **Retrieve.** Chunks are ranked with Okapi BM25 (a small dependency-free implementation in `bm25.py`). The section heading and file name are indexed with each chunk, which helps short sections match.
 3. **Answer.** The top passages are numbered and sent to the model with instructions to answer only from them and cite each claim as `[n]`. If nothing matches, docsqa says so without calling the model.
 4. **Resolve citations.** Citation markers are checked against the passages that were actually sent. Unknown numbers are removed, and the remaining ones are renumbered in order of first use so `[1]` is always the first source listed.
@@ -75,6 +75,7 @@ Interactive docs are served at `/docs`.
 ```
 src/docsqa/
   chunking.py   paragraph and heading aware chunker
+  pdf.py        PDF text extraction, page by page
   bm25.py       tokenizer and BM25 ranking
   index.py      loading files, search, save/load as JSON
   providers.py  Claude (Anthropic SDK) and offline mock providers
@@ -95,7 +96,7 @@ mypy             # strict type check
 ## Roadmap
 
 - [x] Ingest .md/.txt, chunking, BM25 retrieval, answers with numbered citations, CLI and API
-- [ ] PDF ingestion
+- [x] PDF ingestion, cited by page
 - [ ] Simple web UI showing the answer and cited passages
 - [ ] Eval set (questions with expected sources) and an eval command reporting hit rate
 - [ ] Hybrid retrieval: BM25 plus optional embeddings

@@ -20,11 +20,18 @@ def _index_path(value: str | None) -> Path:
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
-    docs = load_documents(args.paths)
+    try:
+        docs = load_documents(args.paths)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     if not docs:
-        print("no .md or .txt files found", file=sys.stderr)
+        print("no .md, .txt or .pdf files found", file=sys.stderr)
         return 1
     index = Index.from_documents(docs, max_words=args.max_words)
+    for doc in docs:
+        if not doc.text.strip():
+            print(f"warning: no text found in {doc.source} (scanned PDF?)", file=sys.stderr)
     path = _index_path(args.index)
     index.save(path)
     print(f"indexed {len(docs)} documents into {len(index.chunks)} chunks -> {path}")
@@ -69,7 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="docsqa", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("ingest", help="index .md and .txt files")
+    p = sub.add_parser("ingest", help="index .md, .txt and .pdf files")
     p.add_argument("paths", nargs="+", help="files or directories")
     p.add_argument("--index", help=f"index file (default {DEFAULT_INDEX_PATH})")
     p.add_argument("--max-words", type=int, default=120, help="words per chunk")
